@@ -1,7 +1,7 @@
 
 export const translations = {
   English: {
-    title: "English Learning Course",
+    title: "TamilGlish Course",
     welcome: "Welcome to Day",
     progress: "Your Progress",
     daysCompleted: "days completed",

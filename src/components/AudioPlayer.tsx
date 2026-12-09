@@ -28,6 +28,8 @@ export default function AudioPlayer({ id, src, title, onEnded }: AudioPlayerProp
   } = useLearning();
   
   const containerRef = useRef<HTMLDivElement>(null);
+  const [customSpeed, setCustomSpeed] = useState<string>('');
+  const [showCustomInput, setShowCustomInput] = useState(false);
   const isCurrent = playingAudioId === id;
   const isCompleted = completedAudioIds.has(id);
   const hasError = isCurrent && !!audioError;
@@ -59,6 +61,17 @@ export default function AudioPlayer({ id, src, title, onEnded }: AudioPlayerProp
     const mins = Math.floor(time / 60);
     const secs = Math.floor(time % 60);
     return `${mins}:${secs.toString().padStart(2, '0')}`;
+  };
+
+  const handleCustomSpeed = () => {
+    const speed = parseFloat(customSpeed);
+    if (speed >= 0.5 && speed <= 5) {
+      setPlaybackSpeed(speed);
+      setShowCustomInput(false);
+      setCustomSpeed('');
+    } else {
+      alert('Please enter a speed between 0.5x and 5x');
+    }
   };
 
   // If not current, try to show the saved progress time
@@ -148,9 +161,9 @@ export default function AudioPlayer({ id, src, title, onEnded }: AudioPlayerProp
           />
         </div>
 
-        <div className="flex items-center gap-2 bg-slate-50 dark:bg-slate-800 rounded-xl p-1.5 border border-slate-100 dark:border-slate-700 shadow-inner">
+        <div className="flex items-center gap-2 bg-slate-50 dark:bg-slate-800 rounded-xl p-1.5 border border-slate-100 dark:border-slate-700 shadow-inner flex-wrap">
           <Settings size={14} className="text-slate-400 mx-1" />
-          {[1, 1.5, 2].map(speed => (
+          {[1, 1.5, 2, 3, 3.5, 4].map(speed => (
             <button
               key={speed}
               onClick={() => setPlaybackSpeed(speed)}
@@ -164,6 +177,40 @@ export default function AudioPlayer({ id, src, title, onEnded }: AudioPlayerProp
               {speed}x
             </button>
           ))}
+          {showCustomInput ? (
+            <div className="flex items-center gap-1">
+              <input
+                type="number"
+                step="0.1"
+                min="0.5"
+                max="5"
+                value={customSpeed}
+                onChange={(e) => setCustomSpeed(e.target.value)}
+                placeholder="1.0"
+                className="w-14 px-2 py-1 text-[10px] rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-center"
+                onKeyPress={(e) => e.key === 'Enter' && handleCustomSpeed()}
+              />
+              <button
+                onClick={handleCustomSpeed}
+                className="px-2 py-1 text-[10px] font-bold rounded-lg bg-green-600 text-white"
+              >
+                ✓
+              </button>
+              <button
+                onClick={() => {setShowCustomInput(false); setCustomSpeed('');}}
+                className="px-2 py-1 text-[10px] font-bold rounded-lg bg-red-600 text-white"
+              >
+                ✕
+              </button>
+            </div>
+          ) : (
+            <button
+              onClick={() => setShowCustomInput(true)}
+              className="px-2.5 py-1 text-[10px] font-bold rounded-lg text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-600 border border-dashed border-slate-300 dark:border-slate-600"
+            >
+              Custom
+            </button>
+          )}
         </div>
       </div>
     </div>

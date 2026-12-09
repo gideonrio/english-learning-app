@@ -2,12 +2,14 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
 import { 
-  BookOpen, CheckCircle, Search, Menu, X, Play, ArrowRight, Zap, ZapOff, RotateCcw, Sun, Moon, Upload, Trophy, ChevronRight, FileText
+  BookOpen, CheckCircle, Search, Menu, X, Play, ArrowRight, Zap, ZapOff, RotateCcw, Sun, Moon, Upload, Trophy, ChevronRight, FileText, Mic
 } from 'lucide-react';
+import Link from 'next/link';
 import { useLearning } from '@/context/LearningContext';
 import { MOCK_DAYS } from '@/lib/mockData';
 import { translations } from '@/lib/translations';
 import AudioPlayer from '@/components/AudioPlayer';
+import VideoLessonPlayer from '@/components/VideoLessonPlayer';
 import { motion, AnimatePresence } from 'framer-motion';
 import ImportModal from '@/components/ImportModal';
 import { DayContent } from '@/utils/whatsapp-parser';
@@ -72,6 +74,8 @@ function HomeContent() {
   const [zoomImage, setZoomImage] = useState<string | null>(null);
   const [isSyncing, setIsSyncing] = useState(false);
   const [showResumeToast, setShowResumeToast] = useState(false);
+  const [pageZoom, setPageZoom] = useState(115); // 115% default - better readability
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const contentAreaRef = React.useRef<HTMLDivElement>(null);
 
   const t = translations[language as keyof typeof translations] || translations.English;
@@ -179,6 +183,27 @@ function HomeContent() {
     }
   }, [selectedDay]);
 
+  // Keyboard shortcuts for zoom
+  useEffect(() => {
+    const handleKeyPress = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey) {
+        if (e.key === '=' || e.key === '+') {
+          e.preventDefault();
+          setPageZoom(prev => Math.min(120, prev + 10));
+        } else if (e.key === '-') {
+          e.preventDefault();
+          setPageZoom(prev => Math.max(80, prev - 10));
+        } else if (e.key === '0') {
+          e.preventDefault();
+          setPageZoom(100);
+        }
+      }
+    };
+    
+    window.addEventListener('keydown', handleKeyPress);
+    return () => window.removeEventListener('keydown', handleKeyPress);
+  }, []);
+
   // Save Scroll Position
   useEffect(() => {
     const div = contentAreaRef.current;
@@ -282,7 +307,7 @@ function HomeContent() {
               <BookOpen size={40} />
             </div>
             <h1 className="text-3xl font-black text-center tracking-tight text-slate-900 dark:text-white">
-              English Learning <br/><span className="text-blue-600">Premium</span>
+              TamilGlish <br/><span className="text-blue-600">Premium</span>
             </h1>
             <p className="text-slate-500 dark:text-slate-400 text-sm mt-3 text-center font-medium">
               Start your professional journey today.
@@ -323,42 +348,71 @@ function HomeContent() {
   }
 
   return (
-    <div className={`h-screen overflow-hidden flex text-slate-900 dark:text-slate-100 dark:bg-slate-950 transition-colors`}>
-      {/* Sidebar */}
-      <aside className={`
-        fixed lg:relative inset-y-0 left-0 z-50 w-72 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 transform transition-transform duration-300 ease-in-out
-        ${sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
-        overflow-y-auto custom-scrollbar
-      `}>
-        <div className="p-6 flex items-center justify-between border-b border-slate-100 dark:border-slate-800 sticky top-0 bg-white dark:bg-slate-900 z-10">
+    <div className={`h-screen overflow-hidden relative text-slate-900 dark:text-slate-100 dark:bg-slate-950 transition-colors ${isFullscreen ? 'fixed inset-0 z-[200]' : ''}`}>
+      {/* Backdrop for mobile when sidebar is open */}
+      {!isFullscreen && sidebarOpen && (
+        <div 
+          className="fixed inset-0 bg-black/50 z-30 lg:hidden"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
+
+      {/* Sidebar - Slides in/out from left */}
+      {!isFullscreen && (
+        <aside 
+          className={`
+            fixed inset-y-0 left-0 z-40
+            w-72 bg-gradient-to-b from-slate-50 to-white dark:from-slate-900 dark:to-slate-950 
+            border-r border-slate-200 dark:border-slate-800 
+            shadow-xl overflow-y-auto custom-scrollbar 
+            transform transition-transform duration-300 ease-in-out
+            ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}
+          `}
+        >
+        <div className="p-6 flex items-center justify-between border-b border-slate-200 dark:border-slate-800 sticky top-0 bg-gradient-to-r from-blue-600 to-indigo-600 z-10">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center text-white">
-              <BookOpen size={18} />
+            <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center shadow-lg">
+              <BookOpen size={22} className="text-blue-600" />
             </div>
-            <span className="font-bold text-lg tracking-tight">Dec 18 EP</span>
+            <div>
+              <span className="font-black text-xl tracking-tight text-white">TamilGlish</span>
+              <p className="text-xs text-blue-100">Learn & Master</p>
+            </div>
           </div>
-          <button onClick={() => setSidebarOpen(false)} className="lg:hidden text-slate-500 hover:text-slate-700">
+          <button onClick={() => setSidebarOpen(false)} className="text-white hover:bg-white/20 p-2 rounded-lg transition-colors">
             <X size={20} />
           </button>
         </div>
 
         <div className="p-6">
           <div className="mb-8">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">{t.progress}</span>
-              <span className="text-xs font-bold text-blue-600">{Math.round(progress)}%</span>
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-xs font-black text-slate-500 uppercase tracking-wider">Your Progress</span>
+              <span className="text-sm font-black text-blue-600">{Math.round(progress)}%</span>
             </div>
-            <div className="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-              <motion.div initial={{ width: 0 }} animate={{ width: `${progress}%` }} className="h-full bg-blue-600 rounded-full" />
+            <div className="w-full h-3 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden shadow-inner">
+              <motion.div 
+                initial={{ width: 0 }} 
+                animate={{ width: `${progress}%` }} 
+                className="h-full bg-gradient-to-r from-blue-500 via-blue-600 to-indigo-600 rounded-full shadow-lg"
+                transition={{ duration: 1, ease: "easeOut" }}
+              />
+            </div>
+            <div className="mt-2 flex items-center justify-between text-xs">
+              <span className="text-slate-500">{completedDays.size} days completed</span>
+              <span className="text-blue-600 font-bold">{50 - completedDays.size} remaining</span>
             </div>
           </div>
 
-          <div className="space-y-1">
+          <div className="space-y-2 max-h-[calc(100vh-280px)] overflow-y-auto custom-scrollbar pb-20">
             {Array.from({ length: 50 }).map((_, i) => {
               const dayNum = i + 1;
               const hasData = courseData.some(d => d.day === dayNum);
+              const isCompleted = completedDays.has(dayNum);
+              const isActive = selectedDay === dayNum;
+              
               return (
-                <button
+                <motion.button
                   key={dayNum}
                   onClick={() => {
                     pauseAudio();
@@ -366,19 +420,63 @@ function HomeContent() {
                     if (contentAreaRef.current) contentAreaRef.current.scrollTop = 0;
                     if (window.innerWidth < 1024) setSidebarOpen(false);
                   }}
-                  className={`w-full flex items-center justify-between p-3 rounded-xl transition-all ${selectedDay === dayNum ? 'bg-blue-600 text-white shadow-xl' : 'hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600'}`}
+                  whileHover={{ scale: 1.02, x: 4 }}
+                  whileTap={{ scale: 0.98 }}
+                  className={`w-full flex items-center justify-between p-3.5 rounded-xl transition-all group ${
+                    isActive 
+                      ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-xl shadow-blue-500/30' 
+                      : isCompleted
+                      ? 'bg-gradient-to-r from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20 text-green-700 dark:text-green-400 hover:shadow-md'
+                      : 'hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-400 hover:shadow-md'
+                  }`}
                 >
-                  <span className="text-sm font-bold">Day {dayNum}</span>
-                  {completedDays.has(dayNum) && <CheckCircle size={16} className={selectedDay === dayNum ? 'text-white' : 'text-green-500'} />}
-                </button>
+                  <div className="flex items-center gap-3">
+                    <div className={`w-8 h-8 rounded-lg flex items-center justify-center font-bold text-sm ${
+                      isActive 
+                        ? 'bg-white/20' 
+                        : isCompleted 
+                        ? 'bg-green-200 dark:bg-green-800' 
+                        : 'bg-slate-200 dark:bg-slate-700'
+                    }`}>
+                      {dayNum}
+                    </div>
+                    <span className="text-sm font-bold">Day {dayNum}</span>
+                  </div>
+                  {isCompleted && (
+                    <div className={`${isActive ? 'text-white' : 'text-green-500'}`}>
+                      <CheckCircle size={18} />
+                    </div>
+                  )}
+                  {isActive && !isCompleted && (
+                    <div className="w-2 h-2 bg-white rounded-full animate-pulse" />
+                  )}
+                </motion.button>
               );
             })}
           </div>
         </div>
       </aside>
+      )}
 
-      {/* Main */}
-      <main className="flex-1 flex flex-col min-w-0 max-h-screen">
+      {/* Main Content Area - Adjusts margin based on sidebar state */}
+      <main 
+        className={`
+          h-screen flex flex-col 
+          transition-all duration-300 ease-in-out
+          ${sidebarOpen && !isFullscreen ? 'ml-72' : 'ml-0'}
+        `}
+      >
+        {/* Focus Mode Toggle - Click edge to show/hide sidebar - Only when not fullscreen */}
+        {!sidebarOpen && !isFullscreen && (
+          <button
+            onClick={() => setSidebarOpen(true)}
+            className="fixed left-0 top-1/2 -translate-y-1/2 z-50 bg-blue-600 text-white p-3 rounded-r-xl shadow-xl hover:bg-blue-700 transition-all"
+            title="Show Sidebar"
+          >
+            <Menu size={20} />
+          </button>
+        )}
+        
         {isSyncing && <div className="absolute top-0 left-0 w-full h-1 bg-blue-500 animate-pulse z-[100]" />}
         
         <AnimatePresence>
@@ -401,24 +499,89 @@ function HomeContent() {
           )}
         </AnimatePresence>
 
-        <header className="h-20 flex items-center justify-between px-6 border-b border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-950/70 backdrop-blur-xl z-30 sticky top-0">
+        <header className="h-20 flex items-center justify-between px-6 border-b border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-slate-950/90 backdrop-blur-xl z-30 sticky top-0 shadow-sm">
           <div className="flex items-center gap-4">
-            <button onClick={() => setSidebarOpen(!sidebarOpen)} className="lg:hidden p-2 hover:bg-slate-100 rounded-xl">
+            <button 
+              onClick={() => setSidebarOpen(!sidebarOpen)} 
+              className="p-2.5 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-all hover:scale-105 active:scale-95"
+              title={sidebarOpen ? "Hide Sidebar (Focus Mode)" : "Show Sidebar"}
+            >
               <Menu size={24} />
             </button>
-            <h2 className="text-xl font-black">Day {selectedDay}</h2>
-            <div className={`w-2 h-2 rounded-full ${isSyncing ? 'bg-orange-500 animate-pulse' : 'bg-green-500'}`} />
+            <div className="flex items-center gap-3">
+              <div className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-4 py-2 rounded-xl font-black text-lg shadow-lg shadow-blue-500/30">
+                Day {selectedDay}
+              </div>
+              <div className={`w-2.5 h-2.5 rounded-full ${isSyncing ? 'bg-orange-500 animate-pulse' : 'bg-green-500 shadow-lg shadow-green-500/50'}`} />
+            </div>
           </div>
 
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2 flex-wrap">
+            <Link href="/speaking">
+              <button className="flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-xl font-bold text-sm hover:from-purple-600 hover:to-pink-600 transition-all shadow-lg hover:shadow-xl hover:scale-105 active:scale-95">
+                <Mic size={16} /> <span className="hidden sm:inline">Speaking</span>
+              </button>
+            </Link>
+            <Link href="/grammar">
+              <button className="flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-green-500 to-emerald-500 text-white rounded-xl font-bold text-sm hover:from-green-600 hover:to-emerald-600 transition-all shadow-lg hover:shadow-xl hover:scale-105 active:scale-95">
+                <BookOpen size={16} /> <span className="hidden sm:inline">Grammar</span>
+              </button>
+            </Link>
+            <Link href="/practice">
+              <button className="flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-yellow-400 to-orange-500 text-white rounded-xl font-bold text-sm hover:from-yellow-500 hover:to-orange-600 transition-all shadow-lg hover:shadow-xl hover:scale-105 active:scale-95">
+                <Zap size={16} /> <span className="hidden sm:inline">Practice</span>
+              </button>
+            </Link>
+            <Link href="/overview">
+              <button className="flex items-center gap-2 px-4 py-2.5 bg-purple-50 text-purple-600 rounded-xl font-bold text-sm border-2 border-purple-200 hover:bg-purple-100 dark:bg-purple-900/30 dark:border-purple-800 dark:hover:bg-purple-900/50 transition-all hover:scale-105 active:scale-95">
+                <Trophy size={16} /> <span className="hidden sm:inline">Overview</span>
+              </button>
+            </Link>
             <button 
               onClick={() => setIsImportModalOpen(true)} 
               className="flex items-center gap-2 px-4 py-2 bg-blue-50 text-blue-600 rounded-xl font-bold text-sm border border-blue-100 hover:bg-blue-100 dark:bg-blue-900/30 dark:border-blue-900 dark:hover:bg-blue-900/50 transition-colors"
             >
               <Upload size={16} /> <span className="hidden sm:inline">Import WhatsApp Data</span>
             </button>
+            
+            {/* Zoom Controls */}
+            <div className="hidden lg:flex items-center gap-2 bg-slate-50 dark:bg-slate-800 rounded-xl px-3 py-2 border border-slate-200 dark:border-slate-700">
+              <button
+                onClick={() => setPageZoom(Math.max(80, pageZoom - 10))}
+                className="w-6 h-6 flex items-center justify-center rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors text-slate-600 dark:text-slate-300"
+                title="Zoom Out"
+              >
+                <span className="text-sm font-bold">−</span>
+              </button>
+              <span className="text-xs font-bold text-slate-500 min-w-[35px] text-center">
+                {pageZoom}%
+              </span>
+              <button
+                onClick={() => setPageZoom(Math.min(120, pageZoom + 10))}
+                className="w-6 h-6 flex items-center justify-center rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors text-slate-600 dark:text-slate-300"
+                title="Zoom In"
+              >
+                <span className="text-sm font-bold">+</span>
+              </button>
+            </div>
+            
             <button onClick={() => setAutoPlayEnabled(!autoPlayEnabled)} className={`p-2 rounded-xl ${autoPlayEnabled ? 'text-blue-600 bg-blue-50' : 'text-slate-400'}`}>
               {autoPlayEnabled ? <Zap size={20} /> : <ZapOff size={20} />}
+            </button>
+            <button 
+              onClick={() => setIsFullscreen(!isFullscreen)}
+              className="p-2 text-slate-500 hover:text-blue-600 rounded-xl hover:bg-blue-50 transition-colors"
+              title={isFullscreen ? "Exit Fullscreen" : "Enter Fullscreen"}
+            >
+              {isFullscreen ? (
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3" />
+                </svg>
+              ) : (
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" />
+                </svg>
+              )}
             </button>
             <button onClick={() => setIsDarkMode(!isDarkMode)} className="p-2 text-slate-500">
               {isDarkMode ? <Sun size={20} /> : <Moon size={20} />}
@@ -427,7 +590,7 @@ function HomeContent() {
           </div>
         </header>
 
-        <div key={selectedDay} ref={contentAreaRef} className="flex-1 overflow-y-auto p-6 space-y-6 custom-scrollbar w-full max-w-[1600px] mx-auto">
+        <div key={selectedDay} ref={contentAreaRef} className="flex-1 overflow-y-auto p-6 space-y-6 custom-scrollbar w-full max-w-[1600px] mx-auto" style={{ transform: `scale(${pageZoom / 100})`, transformOrigin: 'top center', transition: 'transform 0.3s ease', fontSize: '1.1rem' }}>
           {filteredItems.length > 0 ? (
             <>
               {filteredItems.map((item, index) => {
@@ -435,17 +598,30 @@ function HomeContent() {
                 return (
                   <motion.div key={item.id} layout initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-col gap-2">
                     {item.type === 'text' && (
-                      <div className="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm whitespace-pre-wrap text-base leading-relaxed w-full font-medium">
+                      <div className="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm whitespace-pre-wrap text-lg leading-relaxed w-full font-medium">
                         {renderTextWithLinks(item.content)}
                       </div>
                     )}
                     {item.type === 'audio' && (
-                      <AudioPlayer 
-                        id={item.id} 
-                        src={mediaSource} 
-                        title={item.fileName || 'Voice Explanation'} 
-                        onEnded={() => playNext(index)}
-                      />
+                      <>
+                        {item.fileName?.includes('class_audio') || item.fileName?.includes('story_reading') ? (
+                          <VideoLessonPlayer
+                            id={item.id}
+                            audioSrc={mediaSource}
+                            title={item.fileName || 'Voice Explanation'}
+                            description={`Day ${selectedDay} - Audio Lesson`}
+                            thumbnail={`https://images.unsplash.com/photo-1546410531-bb4caa6b424d?w=800&q=80`}
+                            onEnded={() => playNext(index)}
+                          />
+                        ) : (
+                          <AudioPlayer 
+                            id={item.id} 
+                            src={mediaSource} 
+                            title={item.fileName || 'Voice Explanation'} 
+                            onEnded={() => playNext(index)}
+                          />
+                        )}
+                      </>
                     )}
                     {item.type === 'image' && (
                       <div className="bg-white dark:bg-slate-900 p-2 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm w-full sm:max-w-xl">

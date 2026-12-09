@@ -14,8 +14,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "English Learning Course",
-  description: "Advanced WhatsApp Group Learning Platform",
+  title: "TamilGlish - Learn English in Tamil",
+  description: "50-Day Tamil-English Learning Platform with Daily Vocabulary, Grammar & Stories",
 };
 
 export default function RootLayout({
