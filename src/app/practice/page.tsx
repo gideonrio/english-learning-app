@@ -18,6 +18,13 @@ const vocabularyPools = {
         "She plays an important role in the company.",
         "Important documents should be kept safely.",
         "Time management is an important skill."
+      ],
+      tamilExamples: [
+        "இந்த மீட்டிங் நம்ம ப்ரொஜெக்ட்க்கு ரொம்ப முக்கியம்.",
+        "ஒவ்வொரு நாளும் டைம்க்கு வர்றது முக்கியம்.",
+        "அவங்க கம்பெனில ரொம்ப முக்கியமான ரோல் பண்றாங்க.",
+        "முக்கியமான டாகுமென்ட்ஸ் சேஃப்டா வெச்சுக்கணும்.",
+        "டைம் மேனேஜ்மென்ட் ஒரு முக்கியமான ஸ்கில்."
       ]
     },
     { 
@@ -44,6 +51,13 @@ const vocabularyPools = {
         "These products are available in our store.",
         "Is this service available in your area?",
         "She will be available after 3 PM."
+      ],
+      tamilExamples: [
+        "நாளைக்கு மீட்டிங்க்கு நான் அவெய்லபிள் இருக்கேன்.",
+        "இப்போ மேனேஜர் அவெய்லபிள் இல்ல.",
+        "இந்த ப்ராடக்ட்ஸ் நம்ம ஸ்டோர்ல கிடைக்கும்.",
+        "உங்க ஏரியால இந்த சர்வீஸ் கிடைக்குமா?",
+        "அவங்க 3 மணிக்கு அப்றம் அவெய்லபிள் இருப்பாங்க."
       ]
     },
     { 
@@ -70,6 +84,13 @@ const vocabularyPools = {
         "The project is now complete.",
         "He completed his training successfully.",
         "Complete the form and submit it online."
+      ],
+      tamilExamples: [
+        "இந்த வேல வெள்ளிக்கிழமைக்குள்ள முடிச்சுடுங்க.",
+        "இன்னிக்கு என் ரிப்போர்ட் முடிக்கணும்.",
+        "ப்ரொஜெக்ட் இப்போ கம்ப்ளீட் ஆயிடுச்சு.",
+        "அவரு ட்ரெய்னிங் சக்ஸஸ்ஃபுல்லா முடிச்சாரு.",
+        "ஃபார்ம் ஃபில் பண்ணி ஆன்லைன்ல சப்மிட் பண்ணுங்க."
       ]
     },
     { 
@@ -96,6 +117,13 @@ const vocabularyPools = {
         "It's important to understand customer needs.",
         "He doesn't understand the new process yet.",
         "Let me know if you don't understand anything."
+      ],
+      tamilExamples: [
+        "இன்ஸ்ட்ரக்ஷன்ஸ் கிளியரா புரியுதா?",
+        "இந்த இஷ்யூல உங்க கவலை எனக்கு புரியுது.",
+        "கஸ்டமர் வேணும்னு சொல்றத புரிஞ்சுக்கிறது முக்கியம்.",
+        "அவருக்கு இன்னும் புது ப்ராஸஸ் புரியல.",
+        "ஏதாவது புரியலனா சொல்லுங்க."
       ]
     },
     { 
@@ -272,6 +300,7 @@ const vocabularyPools = {
     { 
       word: "Collaborate", 
       tamil: "ஒத்துழை", 
+      tamilSpoken: "சேர்ந்து வேலை செய்",
       category: "Teamwork", 
       examples: [
         "We need to collaborate effectively with other departments.",
@@ -279,6 +308,13 @@ const vocabularyPools = {
         "Let's collaborate on this project together.",
         "Modern technology helps us collaborate remotely.",
         "Learning to collaborate is essential for success."
+      ],
+      tamilExamples: [
+        "நாம மற்ற டிபார்ட்மென்ட்ல இருக்கிறவங்களோட ஒத்துழைக்கணும்.",
+        "நல்லா ஒத்துழைக்கிற டீம் நல்ல ரிசல்ட் அடையும்.",
+        "இந்த ப்ரொஜெக்ட்ல நாம சேர்ந்து வேலை செய்வோம்.",
+        "மாடர்ன் டெக்னாலஜி ரிமோட்ல ஒத்துழைக்க உதவுது.",
+        "ஒத்துழைக்க கத்துக்கிறது சக்ஸஸ்க்கு அவசியம்."
       ]
     },
     { 
@@ -560,6 +596,7 @@ const vocabularyPools = {
     { 
       word: "Resilient", 
       tamil: "மீள்திறன்", 
+      tamilSpoken: "திடமா இருக்கிற",
       category: "Personal Quality", 
       examples: [
         "Resilient teams overcome any challenge.",
@@ -567,6 +604,13 @@ const vocabularyPools = {
         "Be resilient in the face of adversity.",
         "Resilient employees adapt to change quickly.",
         "Resilience is key to long-term success."
+      ],
+      tamilExamples: [
+        "திறமையான டீம் எந்த சவாலையும் சமாளிக்கும்.",
+        "ஃபெயில் ஆனாலும் சமாளிக்கக்கூடிய சிஸ்டம் பில்ட் பண்ணுங்க.",
+        "கஷ்டத்துல திடமா இருங்க.",
+        "திடமான எம்ப்ளாய்ஸ் மாற்றத்துக்கு விரைவா அடாப்ட் ஆவாங்க.",
+        "நீண்ட கால சக்ஸஸ்க்கு திடத்தன்மை முக்கியம்."
       ]
     }
   ]
@@ -631,7 +675,7 @@ export default function PracticePage() {
   const [intermediateWords, setIntermediateWords] = useState<any[]>([]);
   const [currentStory, setCurrentStory] = useState<any>(null);
   const [isGenerating, setIsGenerating] = useState(false);
-  const [zoomLevel, setZoomLevel] = useState(110); // 110% default - slightly zoomed
+  const [zoomLevel, setZoomLevel] = useState(100); // 100% default - standard view
 
   // Generate random vocabulary
   const generateVocabulary = () => {
@@ -666,30 +710,118 @@ export default function PracticePage() {
       let english = "";
       let tamil = "";
       
+      // Generate story with important words highlighted
+      let storyParts = [];
+      let moral = "";
+      let moralTamil = "";
+      
       if (template.type === "success") {
-        english = `${character} always dreamed of achieving great things. Every day, ${character} worked hard at the ${setting}. Despite many challenges, ${character} never gave up. One day, all the hard work paid off. ${character} achieved the dream and became very successful. Everyone was proud of ${character}'s dedication.`;
-        tamil = `${character} எப்போதும் பெரிய விஷயங்களை அடைய கனவு கண்டார். ஒவ்வொரு நாளும், ${character} ${setting === 'office' ? 'அலுவலகத்தில்' : setting === 'school' ? 'பள்ளியில்' : 'பணியிடத்தில்'} கடினமாக உழைத்தார். பல சவால்கள் இருந்தபோதிலும், ${character} ஒருபோதும் கைவிடவில்லை. ஒரு நாள், அனைத்து கடின உழைப்பும் பலன் அளித்தது. ${character} கனவை அடைந்து மிகவும் வெற்றியடைந்தார். அனைவரும் ${character} இன் அர்ப்பணிப்பைப் பற்றி பெருமைப்பட்டனர்.`;
+        storyParts = [
+          { text: `${character} always `, isBasic: true },
+          { text: "dreamed", isImportant: true, tamil: "கனவு கண்டாரு" },
+          { text: " of ", isBasic: true },
+          { text: "achieving", isImportant: true, tamil: "அடையுறது" },
+          { text: ` great things. Every day, ${character} worked `, isBasic: true },
+          { text: "hard", isImportant: true, tamil: "கடினமா உழைச்சாரு" },
+          { text: ` at the ${setting}. Despite many `, isBasic: true },
+          { text: "challenges", isImportant: true, tamil: "சவால்கள்" },
+          { text: `, ${character} never gave up. One day, all the hard work `, isBasic: true },
+          { text: "paid off", isImportant: true, tamil: "பலன் கொடுத்துச்சு" },
+          { text: `. ${character} `, isBasic: true },
+          { text: "achieved", isImportant: true, tamil: "அடைஞ்சாரு" },
+          { text: " the dream and became very ", isBasic: true },
+          { text: "successful", isImportant: true, tamil: "வெற்றியாச்சு" },
+          { text: `. Everyone was `, isBasic: true },
+          { text: "proud", isImportant: true, tamil: "பெருமைப்பட்டாங்க" },
+          { text: ` of ${character}'s `, isBasic: true },
+          { text: "dedication", isImportant: true, tamil: "அர்ப்பணிப்பு" },
+          { text: ".", isBasic: true },
+        ];
+        moral = "Hard work and determination lead to success.";
+        moralTamil = "கடின உழைப்பும் உறுதியும் வெற்றிக்கு வழிவகுக்கும்.";
       } else if (template.type === "kindness") {
-        english = `${character} lived near the ${setting}. One day, ${character} saw someone who needed help. Without thinking twice, ${character} rushed to help. The grateful person thanked ${character} with tears of joy. From that day, ${character} made it a habit to help others. Everyone in the ${setting} loved ${character}.`;
-        tamil = `${character} ${setting === 'street' ? 'தெருவுக்கு' : setting === 'village' ? 'கிராமத்திற்கு' : 'சந்தைக்கு'} அருகில் வசித்தார். ஒரு நாள், ${character} உதவி தேவைப்படும் ஒருவரைக் கண்டார். இருமுறை சிந்திக்காமல், ${character} உதவ விரைந்தார். நன்றியுள்ள நபர் மகிழ்ச்சி கண்ணீருடன் ${character} க்கு நன்றி தெரிவித்தார். அன்றிலிருந்து, ${character} மற்றவர்களுக்கு உதவுவதை பழக்கமாக்கினார். ${setting} இல் உள்ள அனைவரும் ${character} ஐ நேசித்தனர்.`;
+        storyParts = [
+          { text: `${character} lived near the ${setting}. One day, ${character} saw someone who `, isBasic: true },
+          { text: "needed help", isImportant: true, tamil: "உதவி வேணும்னு இருந்தாங்க" },
+          { text: ". Without thinking twice, ${character} ", isBasic: true },
+          { text: "rushed", isImportant: true, tamil: "ஓடிப்போயி" },
+          { text: " to help. The ", isBasic: true },
+          { text: "grateful", isImportant: true, tamil: "நன்றியுள்ள" },
+          { text: " person thanked ${character} with tears of joy. From that day, ${character} made it a ", isBasic: true },
+          { text: "habit", isImportant: true, tamil: "பழக்கம்" },
+          { text: " to help others. Everyone in the ${setting} ", isBasic: true },
+          { text: "loved", isImportant: true, tamil: "நேசிச்சாங்க" },
+          { text: ` ${character}.`, isBasic: true },
+        ];
+        moral = "Kindness creates a better world for everyone.";
+        moralTamil = "நன்மை அனைவருக்கும் சிறந்த உலகத்தை உருவாக்குகிறது.";
       } else if (template.type === "honesty") {
-        english = `${character} worked at the ${setting}. One day, ${character} found something valuable. Many people would have kept it, but ${character} knew what was right. ${character} returned it to the owner immediately. The owner was amazed by ${character}'s honesty and rewarded the truthfulness. ${character} felt proud of making the right choice.`;
-        tamil = `${character} ${setting === 'shop' ? 'கடையில்' : setting === 'office' ? 'அலுவலகத்தில்' : 'பணியிடத்தில்'} பணிபுரிந்தார். ஒரு நாள், ${character} மதிப்புமிக்க ஒன்றைக் கண்டார். பலர் அதை வைத்திருந்திருப்பார்கள், ஆனால் ${character} சரியானது எது என்று அறிந்திருந்தார். ${character} உடனடியாக அதை உரிமையாளரிடம் திருப்பித் தந்தார். உரிமையாளர் ${character} இன் நேர்மையைக் கண்டு ஆச்சரியப்பட்டு உண்மையைப் பாராட்டினார். ${character} சரியான தேர்வு செய்ததில் பெருமை அடைந்தார்.`;
+        storyParts = [
+          { text: `${character} worked at the ${setting}. One day, ${character} found something `, isBasic: true },
+          { text: "valuable", isImportant: true, tamil: "மதிப்புள்ளது" },
+          { text: `. Many people would have kept it, but ${character} knew what was `, isBasic: true },
+          { text: "right", isImportant: true, tamil: "சரியானது" },
+          { text: `. ${character} `, isBasic: true },
+          { text: "returned", isImportant: true, tamil: "திரும்பக் கொடுத்தாரு" },
+          { text: " it to the owner immediately. The owner was ", isBasic: true },
+          { text: "amazed", isImportant: true, tamil: "ஆச்சரியப்பட்டாரு" },
+          { text: ` by ${character}'s `, isBasic: true },
+          { text: "honesty", isImportant: true, tamil: "நேர்மை" },
+          { text: " and rewarded the truthfulness. ${character} felt ", isBasic: true },
+          { text: "proud", isImportant: true, tamil: "பெருமையா இருந்தாரு" },
+          { text: " of making the right choice.", isBasic: true },
+        ];
+        moral = "Honesty is always the best policy.";
+        moralTamil = "நேர்மை எப்போதும் சிறந்த கொள்கை.";
       } else if (template.type === "perseverance") {
-        english = `${character} started learning at the ${setting}. At first, it was very difficult. ${character} made many mistakes and felt like giving up. But ${character} remembered why the journey started. Every day, ${character} practiced a little more. After months of hard work, ${character} became skilled and confident. The persistence paid off beautifully.`;
-        tamil = `${character} ${setting === 'training ground' ? 'பயிற்சி மைதானத்தில்' : setting === 'classroom' ? 'வகுப்பறையில்' : 'பட்டறையில்'} கற்கத் தொடங்கினார். முதலில், அது மிகவும் கடினமாக இருந்தது. ${character} பல தவறுகள் செய்து விட்டு விடுவது போல் உணர்ந்தார். ஆனால் ${character} பயணம் ஏன் தொடங்கியது என்பதை நினைவு கூர்ந்தார். ஒவ்வொரு நாளும், ${character} இன்னும் சிறிது பயிற்சி செய்தார். மாதக்கணக்கான கடின உழைப்புக்குப் பிறகு, ${character} திறமையானவராகவும் நம்பிக்கையுடனும் ஆனார். விடாமுயற்சி அழகாக பலன் அளித்தது.`;
+        storyParts = [
+          { text: `${character} started `, isBasic: true },
+          { text: "learning", isImportant: true, tamil: "கத்துக்கிட்டாரு" },
+          { text: ` at the ${setting}. At first, it was very `, isBasic: true },
+          { text: "difficult", isImportant: true, tamil: "கஷ்டமா இருந்துச்சு" },
+          { text: `. ${character} made many `, isBasic: true },
+          { text: "mistakes", isImportant: true, tamil: "தப்புகள்" },
+          { text: " and felt like giving up. But ${character} ", isBasic: true },
+          { text: "remembered", isImportant: true, tamil: "நினைவில் வெச்சாரு" },
+          { text: " why the journey started. Every day, ${character} ", isBasic: true },
+          { text: "practiced", isImportant: true, tamil: "பிராக்டிஸ் பண்ணினாரு" },
+          { text: " a little more. After months of hard work, ${character} became ", isBasic: true },
+          { text: "skilled", isImportant: true, tamil: "திறமையானவரு" },
+          { text: " and confident. The ", isBasic: true },
+          { text: "persistence", isImportant: true, tamil: "விடாமுயற்சி" },
+          { text: " paid off beautifully.", isBasic: true },
+        ];
+        moral = "Persistence and practice lead to excellence.";
+        moralTamil = "விடாமுயற்சியும் பயிற்சியும் சிறப்புக்கு வழிவகுக்கும்.";
       } else {
-        english = `${character} faced a difficult situation at the ${setting}. Everyone was confused about what to do. ${character} thought carefully and came up with a clever solution. The solution worked perfectly and solved everyone's problem. People praised ${character} for the wisdom and smart thinking. ${character} learned that careful thinking always helps.`;
-        tamil = `${character} ${setting === 'meeting room' ? 'கூட்டத்தில்' : setting === 'family gathering' ? 'குடும்ப கூட்டத்தில்' : 'சதுக்கத்தில்'} கடினமான சூழ்நிலையை எதிர்கொண்டார். என்ன செய்வது என்று அனைவரும் குழப்பமடைந்தனர். ${character} கவனமாக சிந்தித்து புத்திசாலித்தனமான தீர்வைக் கண்டார். தீர்வு சரியாக வேலை செய்து அனைவரின் பிரச்சினையையும் தீர்த்தது. மக்கள் ${character} இன் ஞானத்தையும் புத்திசாலித்தனமான சிந்தனையையும் பாராட்டினார்கள். ${character} கவனமான சிந்தனை எப்போதும் உதவுகிறது என்பதை கற்றுக்கொண்டார்.`;
+        storyParts = [
+          { text: `${character} faced a `, isBasic: true },
+          { text: "difficult situation", isImportant: true, tamil: "கஷ்டமான சூழ்நிலை" },
+          { text: ` at the ${setting}. Everyone was `, isBasic: true },
+          { text: "confused", isImportant: true, tamil: "குழப்பமா இருந்தாங்க" },
+          { text: " about what to do. ${character} thought ", isBasic: true },
+          { text: "carefully", isImportant: true, tamil: "கவனமா யோசிச்சாரு" },
+          { text: " and came up with a ", isBasic: true },
+          { text: "clever solution", isImportant: true, tamil: "புத்திசாலித்தனமான தீர்வு" },
+          { text: ". The solution worked perfectly and ", isBasic: true },
+          { text: "solved", isImportant: true, tamil: "தீர்த்துச்சு" },
+          { text: " everyone's problem. People ", isBasic: true },
+          { text: "praised", isImportant: true, tamil: "பாராட்டினாங்க" },
+          { text: ` ${character} for the `, isBasic: true },
+          { text: "wisdom", isImportant: true, tamil: "ஞானம்" },
+          { text: " and smart thinking. ${character} learned that ", isBasic: true },
+          { text: "careful thinking", isImportant: true, tamil: "கவனமான சிந்தனை" },
+          { text: " always helps.", isBasic: true },
+        ];
+        moral = "Wise thinking solves difficult problems.";
+        moralTamil = "புத்திசாலித்தனமான சிந்தனை கடினமான சிக்கல்களைத் தீர்க்கிறது.";
       }
       
       setCurrentStory({
         title: title,
-        titleTamil: title, // You can translate these too
-        english: english,
-        tamil: tamil,
-        moral: template.morals.english,
-        moralTamil: template.morals.tamil
+        storyParts: storyParts,
+        moral: moral,
+        moralTamil: moralTamil
       });
       
       setIsGenerating(false);
@@ -789,25 +921,43 @@ export default function PracticePage() {
                 <div key={idx} className="bg-blue-50 dark:bg-blue-900/20 rounded-2xl p-6 border-2 border-blue-200 dark:border-blue-800">
                   <div className="flex items-start justify-between mb-4">
                     <div className="flex-1">
-                      <h3 className="text-2xl font-black text-blue-600 mb-2">{word.word}</h3>
-                      <div className="space-y-1">
-                        <p className="text-2xl text-slate-700 dark:text-slate-300">{word.tamil}</p>
-                        <p className="text-xl text-blue-600 dark:text-blue-400 font-semibold">
-                          <span className="text-xs bg-blue-100 dark:bg-blue-900/50 px-2 py-1 rounded-md mr-2">Chennai Tamil</span>
-                          {word.tamilSpoken}
-                        </p>
+                      <div className="grid grid-cols-2 gap-4 mb-4">
+                        <div className="bg-white dark:bg-slate-800 rounded-xl p-4 border border-blue-200 dark:border-blue-700">
+                          <p className="text-xs font-bold text-blue-600 dark:text-blue-400 mb-2 uppercase tracking-wide">English</p>
+                          <h3 className="text-2xl font-black text-blue-600">{word.word}</h3>
+                        </div>
+                        <div className="bg-white dark:bg-slate-800 rounded-xl p-4 border border-orange-200 dark:border-orange-700">
+                          <p className="text-xs font-bold text-orange-600 dark:text-orange-400 mb-2 uppercase tracking-wide">Chennai Tamil (2026)</p>
+                          <p className="text-2xl text-orange-600 dark:text-orange-400 font-semibold">{word.tamilSpoken}</p>
+                        </div>
                       </div>
                     </div>
                     <span className="bg-blue-200 dark:bg-blue-800 text-blue-700 dark:text-blue-200 px-3 py-1 rounded-lg text-xs font-bold whitespace-nowrap ml-4">
                       {word.category}
                     </span>
                   </div>
-                  <div className="space-y-2">
-                    <p className="text-xs font-bold text-blue-600 uppercase tracking-wide mb-2">Example Sentences:</p>
+                  <div className="space-y-3">
+                    <p className="text-xs font-bold text-blue-600 uppercase tracking-wide mb-3">Example Sentences:</p>
                     {word.examples.map((example: string, exIdx: number) => (
-                      <p key={exIdx} className="text-sm text-slate-600 dark:text-slate-400 pl-4 border-l-2 border-blue-300 dark:border-blue-700">
-                        {exIdx + 1}. {example}
-                      </p>
+                      <div key={exIdx} className="bg-white dark:bg-slate-800 rounded-xl p-4 border border-blue-100 dark:border-blue-800">
+                        <div className="grid grid-cols-2 gap-4">
+                          <div className="border-l-4 border-orange-400 pl-3">
+                            <p className="text-xs font-bold text-orange-600 dark:text-orange-400 mb-1">தமிழ் (2026)</p>
+                            <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                              {word.tamilExamples && word.tamilExamples[exIdx] ? 
+                                `${exIdx + 1}. ${word.tamilExamples[exIdx]}` : 
+                                `${exIdx + 1}. [Tamil translation - add tamilExamples array]`
+                              }
+                            </p>
+                          </div>
+                          <div className="border-l-4 border-blue-400 pl-3">
+                            <p className="text-xs font-bold text-blue-600 dark:text-blue-400 mb-1">English</p>
+                            <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                              {exIdx + 1}. {example}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
                     ))}
                   </div>
                 </div>
@@ -828,20 +978,44 @@ export default function PracticePage() {
               {intermediateWords.map((word, idx) => (
                 <div key={idx} className="bg-purple-50 dark:bg-purple-900/20 rounded-2xl p-6 border-2 border-purple-200 dark:border-purple-800">
                   <div className="flex items-start justify-between mb-4">
-                    <div>
-                      <h3 className="text-2xl font-black text-purple-600 mb-1">{word.word}</h3>
-                      <p className="text-3xl text-slate-700 dark:text-slate-300 mb-2">{word.tamil}</p>
+                    <div className="flex-1">
+                      <div className="grid grid-cols-2 gap-4 mb-4">
+                        <div className="bg-white dark:bg-slate-800 rounded-xl p-4 border border-purple-200 dark:border-purple-700">
+                          <p className="text-xs font-bold text-purple-600 dark:text-purple-400 mb-2 uppercase tracking-wide">English</p>
+                          <h3 className="text-2xl font-black text-purple-600">{word.word}</h3>
+                        </div>
+                        <div className="bg-white dark:bg-slate-800 rounded-xl p-4 border border-orange-200 dark:border-orange-700">
+                          <p className="text-xs font-bold text-orange-600 dark:text-orange-400 mb-2 uppercase tracking-wide">Chennai Tamil</p>
+                          <p className="text-2xl text-orange-600 dark:text-orange-400 font-semibold">{word.tamilSpoken || word.tamil}</p>
+                        </div>
+                      </div>
                     </div>
-                    <span className="bg-purple-200 dark:bg-purple-800 text-purple-700 dark:text-purple-200 px-3 py-1 rounded-lg text-xs font-bold">
+                    <span className="bg-purple-200 dark:bg-purple-800 text-purple-700 dark:text-purple-200 px-3 py-1 rounded-lg text-xs font-bold ml-4 whitespace-nowrap">
                       {word.category}
                     </span>
                   </div>
-                  <div className="space-y-2">
-                    <p className="text-xs font-bold text-purple-600 uppercase tracking-wide mb-2">Example Sentences:</p>
+                  <div className="space-y-3">
+                    <p className="text-xs font-bold text-purple-600 uppercase tracking-wide mb-3">Example Sentences:</p>
                     {word.examples.map((example: string, exIdx: number) => (
-                      <p key={exIdx} className="text-sm text-slate-600 dark:text-slate-400 pl-4 border-l-2 border-purple-300 dark:border-purple-700">
-                        {exIdx + 1}. {example}
-                      </p>
+                      <div key={exIdx} className="bg-white dark:bg-slate-800 rounded-xl p-4 border border-purple-100 dark:border-purple-800">
+                        <div className="grid grid-cols-2 gap-4">
+                          <div className="border-l-4 border-orange-400 pl-3">
+                            <p className="text-xs font-bold text-orange-600 dark:text-orange-400 mb-1">தமிழ் (2026)</p>
+                            <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                              {word.tamilExamples && word.tamilExamples[exIdx] ? 
+                                `${exIdx + 1}. ${word.tamilExamples[exIdx]}` : 
+                                `${exIdx + 1}. [Tamil translation - add tamilExamples array]`
+                              }
+                            </p>
+                          </div>
+                          <div className="border-l-4 border-purple-400 pl-3">
+                            <p className="text-xs font-bold text-purple-600 dark:text-purple-400 mb-1">English</p>
+                            <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                              {exIdx + 1}. {example}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
                     ))}
                   </div>
                 </div>
@@ -858,24 +1032,60 @@ export default function PracticePage() {
             </h2>
 
             <div className="space-y-8">
-              {/* English Version */}
+              {/* English Version with Tamil for Important Words */}
               <div className="bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 rounded-2xl p-6 border border-blue-200 dark:border-blue-800">
                 <div className="flex items-center gap-2 mb-4">
                   <span className="bg-blue-600 text-white px-3 py-1 rounded-lg text-sm font-black">🇬🇧 ENGLISH</span>
+                  <span className="text-xs text-slate-600 dark:text-slate-400 ml-2">
+                    (Hover over highlighted words to see Chennai Tamil meaning)
+                  </span>
                 </div>
                 <p className="text-lg leading-relaxed text-slate-700 dark:text-slate-300">
-                  {currentStory.english}
+                  {currentStory.storyParts.map((part: any, idx: number) => {
+                    if (part.isImportant) {
+                      return (
+                        <span
+                          key={idx}
+                          className="font-bold text-blue-600 dark:text-blue-400 underline decoration-dotted cursor-help relative group"
+                          title={part.tamil}
+                        >
+                          {part.text}
+                          <span className="invisible group-hover:visible absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-3 py-2 bg-slate-900 text-white text-sm rounded-lg whitespace-nowrap z-10 shadow-xl">
+                            {part.tamil}
+                            <span className="absolute top-full left-1/2 transform -translate-x-1/2 border-4 border-transparent border-t-slate-900"></span>
+                          </span>
+                        </span>
+                      );
+                    }
+                    return <span key={idx}>{part.text}</span>;
+                  })}
                 </p>
               </div>
 
-              {/* Tamil Version */}
-              <div className="bg-gradient-to-r from-orange-50 to-red-50 dark:from-orange-900/20 dark:to-red-900/20 rounded-2xl p-6 border border-orange-200 dark:border-orange-800">
-                <div className="flex items-center gap-2 mb-4">
-                  <span className="bg-orange-600 text-white px-3 py-1 rounded-lg text-sm font-black">🇮🇳 தமிழ்</span>
+              {/* Important Words List */}
+              <div className="bg-gradient-to-r from-orange-50 to-yellow-50 dark:from-orange-900/20 dark:to-yellow-900/20 rounded-2xl p-6 border border-orange-200 dark:border-orange-800">
+                <h3 className="text-xl font-black mb-4 text-orange-700 dark:text-orange-400 flex items-center gap-2">
+                  <span className="text-2xl">📚</span> Important Words (Chennai Tamil)
+                </h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  {currentStory.storyParts
+                    .filter((part: any) => part.isImportant)
+                    .map((part: any, idx: number) => (
+                      <div
+                        key={idx}
+                        className="bg-white dark:bg-slate-800 rounded-lg p-3 border border-orange-200 dark:border-orange-700"
+                      >
+                        <div className="flex items-center justify-between">
+                          <span className="font-bold text-blue-600 dark:text-blue-400">
+                            {part.text}
+                          </span>
+                          <span className="text-orange-600 dark:text-orange-400 font-semibold">
+                            {part.tamil}
+                          </span>
+                        </div>
+                      </div>
+                    ))}
                 </div>
-                <p className="text-lg leading-relaxed text-slate-700 dark:text-slate-300">
-                  {currentStory.tamil}
-                </p>
               </div>
 
               {/* Moral */}

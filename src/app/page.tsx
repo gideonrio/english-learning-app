@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
 import { 
-  BookOpen, CheckCircle, Search, Menu, X, Play, ArrowRight, Zap, ZapOff, RotateCcw, Sun, Moon, Upload, Trophy, ChevronRight, FileText, Mic
+  BookOpen, CheckCircle, Search, Menu, X, Play, ArrowRight, Zap, ZapOff, RotateCcw, Sun, Moon, Upload, Trophy, ChevronRight, FileText, Mic, Eye, EyeOff
 } from 'lucide-react';
 import Link from 'next/link';
 import { useLearning } from '@/context/LearningContext';
@@ -71,10 +71,17 @@ function HomeContent() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [phoneNumber, setPhoneNumber] = useState('');
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
+  const [isRegistering, setIsRegistering] = useState(false);
+  const [loginError, setLoginError] = useState('');
+  const [loginLoading, setLoginLoading] = useState(false);
+  const [userName, setUserName] = useState('');
+  const [userEmail, setUserEmail] = useState('');
+  const [userPassword, setUserPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [zoomImage, setZoomImage] = useState<string | null>(null);
   const [isSyncing, setIsSyncing] = useState(false);
   const [showResumeToast, setShowResumeToast] = useState(false);
-  const [pageZoom, setPageZoom] = useState(115); // 115% default - better readability
+  const [pageZoom, setPageZoom] = useState(100); // 100% default - standard view
   const [isFullscreen, setIsFullscreen] = useState(false);
   const contentAreaRef = React.useRef<HTMLDivElement>(null);
 
@@ -94,9 +101,15 @@ function HomeContent() {
       console.error("Failed to load saved course data", e);
     }
     
-    if (localStorage.getItem('is_logged_in') === 'true') {
+    const token = localStorage.getItem('auth_token');
+    const savedUser = localStorage.getItem('user_data');
+    
+    if (token && savedUser) {
       setIsLoggedIn(true);
-      setPhoneNumber(localStorage.getItem('phone_number') || '');
+      const userData = JSON.parse(savedUser);
+      setUserEmail(userData.email);
+      setUserName(userData.name || '');
+      setPhoneNumber(userData.email);
       
       const lastId = localStorage.getItem('lastAudioId');
       if (lastId) {
@@ -161,11 +174,14 @@ function HomeContent() {
 
   // Persistence: Save login state
   useEffect(() => {
-    localStorage.setItem('is_logged_in', isLoggedIn.toString());
-    if (isLoggedIn) {
-      localStorage.setItem('phone_number', phoneNumber);
+    if (isLoggedIn && userEmail) {
+      localStorage.setItem('auth_token', localStorage.getItem('auth_token') || '');
+      localStorage.setItem('user_data', JSON.stringify({
+        email: userEmail,
+        name: userName,
+      }));
     }
-  }, [isLoggedIn, phoneNumber]);
+  }, [isLoggedIn, userEmail, userName]);
 
   const currentDayData = useMemo(() => {
     return courseData.find(d => d.day === selectedDay);
@@ -271,20 +287,53 @@ function HomeContent() {
     }
   };
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (phoneNumber.length >= 10) {
+    setLoginError('');
+    setLoginLoading(true);
+
+    try {
+      const endpoint = isRegistering ? '/api/auth/register' : '/api/auth/login';
+      const body = isRegistering
+        ? { email: userEmail, password: userPassword, name: userName }
+        : { email: userEmail, password: userPassword };
+
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(body),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Authentication failed');
+      }
+
+      // Save auth token and user data
+      localStorage.setItem('auth_token', data.token);
+      localStorage.setItem('user_data', JSON.stringify(data.user));
+      
       setIsLoggedIn(true);
-    } else {
-      alert("Please enter a valid phone number or email.");
+      setUserEmail(data.user.email);
+      setUserName(data.user.name || '');
+      setPhoneNumber(data.user.email);
+      
+    } catch (error) {
+      console.error('Auth error:', error);
+      setLoginError(error instanceof Error ? error.message : 'Authentication failed');
+    } finally {
+      setLoginLoading(false);
     }
   };
 
   const handleLogout = () => {
     if (confirm("Are you sure? This will logout and clear your imported course data.")) {
       localStorage.removeItem('course_data');
-      localStorage.removeItem('is_logged_in');
-      localStorage.removeItem('phone_number');
+      localStorage.removeItem('auth_token');
+      localStorage.removeItem('user_data');
       setIsLoggedIn(false);
       setCourseData(MOCK_DAYS);
       window.location.reload();
@@ -310,9 +359,15 @@ function HomeContent() {
               TamilGlish <br/><span className="text-blue-600">Premium</span>
             </h1>
             <p className="text-slate-500 dark:text-slate-400 text-sm mt-3 text-center font-medium">
-              Start your professional journey today.
+              {isRegistering ? 'Create your account' : 'Start your professional journey today'}
             </p>
           </div>
+
+          {loginError && (
+            <div className="mb-4 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-2xl">
+              <p className="text-red-600 dark:text-red-400 text-sm font-medium text-center">{loginError}</p>
+            </div>
+          )}
 
           <div className="space-y-4">
             <button className="w-full flex items-center justify-center gap-3 py-3.5 px-4 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl hover:bg-slate-50 transition-all font-bold text-slate-700 dark:text-slate-200">
@@ -326,21 +381,88 @@ function HomeContent() {
             </div>
 
             <form onSubmit={handleLogin} className="space-y-4">
+              {isRegistering && (
+                <input
+                  type="text"
+                  placeholder="Full Name (optional)"
+                  value={userName}
+                  onChange={(e) => setUserName(e.target.value)}
+                  className="w-full px-5 py-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/50 dark:bg-slate-950/50 outline-none focus:border-blue-500 dark:focus:border-blue-500 transition-colors"
+                />
+              )}
               <input
-                type="text"
-                placeholder={t.loginLabel}
-                value={phoneNumber}
-                onChange={(e) => setPhoneNumber(e.target.value)}
-                className="w-full px-5 py-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/50 dark:bg-slate-950/50 outline-none"
+                type="email"
+                placeholder="Email address"
+                value={userEmail}
+                onChange={(e) => {
+                  setUserEmail(e.target.value);
+                  setLoginError('');
+                }}
+                className="w-full px-5 py-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/50 dark:bg-slate-950/50 outline-none focus:border-blue-500 dark:focus:border-blue-500 transition-colors"
                 required
               />
+              <div className="relative">
+                <input
+                  type={showPassword ? "text" : "password"}
+                  placeholder="Password"
+                  value={userPassword}
+                  onChange={(e) => {
+                    setUserPassword(e.target.value);
+                    setLoginError('');
+                  }}
+                  className="w-full px-5 py-4 pr-12 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/50 dark:bg-slate-950/50 outline-none focus:border-blue-500 dark:focus:border-blue-500 transition-colors"
+                  required
+                  minLength={6}
+                  autoComplete="current-password"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors"
+                  title={showPassword ? "Hide password" : "Show password"}
+                >
+                  {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                </button>
+              </div>
               <button
                 type="submit"
-                className="w-full bg-blue-600 text-white font-black py-4 rounded-2xl transition-all shadow-xl shadow-blue-500/20 flex items-center justify-center gap-3 mt-4"
+                disabled={loginLoading}
+                className="w-full bg-blue-600 text-white font-black py-4 rounded-2xl transition-all shadow-xl shadow-blue-500/20 flex items-center justify-center gap-3 mt-4 hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                {t.loginButton} <ArrowRight size={20} />
+                {loginLoading ? (
+                  <>
+                    <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                    {isRegistering ? 'Creating Account...' : 'Logging in...'}
+                  </>
+                ) : (
+                  <>
+                    {isRegistering ? 'Create Account' : 'Login'} <ArrowRight size={20} />
+                  </>
+                )}
               </button>
             </form>
+
+            <div className="text-center pt-4">
+              <button
+                onClick={() => {
+                  setIsRegistering(!isRegistering);
+                  setLoginError('');
+                }}
+                className="text-sm text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 font-bold"
+              >
+                {isRegistering ? 'Already have an account? Login' : "Don't have an account? Register"}
+              </button>
+            </div>
+
+            {!isRegistering && (
+              <div className="mt-6 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-2xl border border-blue-100 dark:border-blue-900">
+                <p className="text-xs text-slate-600 dark:text-slate-400 font-medium text-center">
+                  <strong>Demo Account:</strong><br />
+                  Email: demo@tamilglish.com<br />
+                  Password: demo123
+                </p>
+              </div>
+            )}
           </div>
         </motion.div>
       </div>
@@ -348,7 +470,7 @@ function HomeContent() {
   }
 
   return (
-    <div className={`h-screen overflow-hidden relative text-slate-900 dark:text-slate-100 dark:bg-slate-950 transition-colors ${isFullscreen ? 'fixed inset-0 z-[200]' : ''}`}>
+    <div className={`min-h-screen flex ${isFullscreen ? 'fixed inset-0 z-[200]' : ''} text-slate-900 dark:text-slate-100 bg-slate-50 dark:bg-slate-950 transition-colors`}>
       {/* Backdrop for mobile when sidebar is open */}
       {!isFullscreen && sidebarOpen && (
         <div 
@@ -357,18 +479,9 @@ function HomeContent() {
         />
       )}
 
-      {/* Sidebar - Slides in/out from left */}
-      {!isFullscreen && (
-        <aside 
-          className={`
-            fixed inset-y-0 left-0 z-40
-            w-72 bg-gradient-to-b from-slate-50 to-white dark:from-slate-900 dark:to-slate-950 
-            border-r border-slate-200 dark:border-slate-800 
-            shadow-xl overflow-y-auto custom-scrollbar 
-            transform transition-transform duration-300 ease-in-out
-            ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}
-          `}
-        >
+      {/* Sidebar - Fixed width, scrollable */}
+      {!isFullscreen && sidebarOpen && (
+        <aside className="fixed lg:sticky top-0 left-0 h-screen z-40 w-72 flex-shrink-0 bg-gradient-to-b from-slate-50 to-white dark:from-slate-900 dark:to-slate-950 border-r border-slate-200 dark:border-slate-800 shadow-xl overflow-y-auto custom-scrollbar">
         <div className="p-6 flex items-center justify-between border-b border-slate-200 dark:border-slate-800 sticky top-0 bg-gradient-to-r from-blue-600 to-indigo-600 z-10">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center shadow-lg">
@@ -458,13 +571,9 @@ function HomeContent() {
       </aside>
       )}
 
-      {/* Main Content Area - Adjusts margin based on sidebar state */}
+      {/* Main Content Area - Flexes to fill remaining space */}
       <main 
-        className={`
-          h-screen flex flex-col 
-          transition-all duration-300 ease-in-out
-          ${sidebarOpen && !isFullscreen ? 'ml-72' : 'ml-0'}
-        `}
+        className="flex-1 flex flex-col h-screen overflow-hidden"
       >
         {/* Focus Mode Toggle - Click edge to show/hide sidebar - Only when not fullscreen */}
         {!sidebarOpen && !isFullscreen && (
@@ -499,8 +608,8 @@ function HomeContent() {
           )}
         </AnimatePresence>
 
-        <header className="h-20 flex items-center justify-between px-6 border-b border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-slate-950/90 backdrop-blur-xl z-30 sticky top-0 shadow-sm">
-          <div className="flex items-center gap-4">
+        <header className="flex-shrink-0 h-20 flex items-center justify-between px-4 lg:px-6 border-b border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-slate-950/90 backdrop-blur-xl z-30 shadow-sm overflow-x-auto">
+          <div className="flex items-center gap-2 lg:gap-4 flex-shrink-0">
             <button 
               onClick={() => setSidebarOpen(!sidebarOpen)} 
               className="p-2.5 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-all hover:scale-105 active:scale-95"
@@ -516,36 +625,36 @@ function HomeContent() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 flex-wrap">
+          <div className="flex items-center gap-1.5 lg:gap-2 flex-wrap justify-end flex-shrink-0 min-w-0">
             <Link href="/speaking">
-              <button className="flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-xl font-bold text-sm hover:from-purple-600 hover:to-pink-600 transition-all shadow-lg hover:shadow-xl hover:scale-105 active:scale-95">
-                <Mic size={16} /> <span className="hidden sm:inline">Speaking</span>
+              <button className="flex items-center gap-1.5 px-3 lg:px-4 py-2.5 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-xl font-bold text-sm hover:from-purple-600 hover:to-pink-600 transition-all shadow-lg hover:shadow-xl hover:scale-105 active:scale-95">
+                <Mic size={16} /> <span className="hidden lg:inline">Speaking</span>
               </button>
             </Link>
             <Link href="/grammar">
-              <button className="flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-green-500 to-emerald-500 text-white rounded-xl font-bold text-sm hover:from-green-600 hover:to-emerald-600 transition-all shadow-lg hover:shadow-xl hover:scale-105 active:scale-95">
-                <BookOpen size={16} /> <span className="hidden sm:inline">Grammar</span>
+              <button className="flex items-center gap-1.5 px-3 lg:px-4 py-2.5 bg-gradient-to-r from-green-500 to-emerald-500 text-white rounded-xl font-bold text-sm hover:from-green-600 hover:to-emerald-600 transition-all shadow-lg hover:shadow-xl hover:scale-105 active:scale-95">
+                <BookOpen size={16} /> <span className="hidden lg:inline">Grammar</span>
               </button>
             </Link>
             <Link href="/practice">
-              <button className="flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-yellow-400 to-orange-500 text-white rounded-xl font-bold text-sm hover:from-yellow-500 hover:to-orange-600 transition-all shadow-lg hover:shadow-xl hover:scale-105 active:scale-95">
-                <Zap size={16} /> <span className="hidden sm:inline">Practice</span>
+              <button className="flex items-center gap-1.5 px-3 lg:px-4 py-2.5 bg-gradient-to-r from-yellow-400 to-orange-500 text-white rounded-xl font-bold text-sm hover:from-yellow-500 hover:to-orange-600 transition-all shadow-lg hover:shadow-xl hover:scale-105 active:scale-95">
+                <Zap size={16} /> <span className="hidden lg:inline">Practice</span>
               </button>
             </Link>
             <Link href="/overview">
-              <button className="flex items-center gap-2 px-4 py-2.5 bg-purple-50 text-purple-600 rounded-xl font-bold text-sm border-2 border-purple-200 hover:bg-purple-100 dark:bg-purple-900/30 dark:border-purple-800 dark:hover:bg-purple-900/50 transition-all hover:scale-105 active:scale-95">
-                <Trophy size={16} /> <span className="hidden sm:inline">Overview</span>
+              <button className="flex items-center gap-1.5 px-3 lg:px-4 py-2.5 bg-purple-50 text-purple-600 rounded-xl font-bold text-sm border-2 border-purple-200 hover:bg-purple-100 dark:bg-purple-900/30 dark:border-purple-800 dark:hover:bg-purple-900/50 transition-all hover:scale-105 active:scale-95">
+                <Trophy size={16} /> <span className="hidden lg:inline">Overview</span>
               </button>
             </Link>
             <button 
               onClick={() => setIsImportModalOpen(true)} 
-              className="flex items-center gap-2 px-4 py-2 bg-blue-50 text-blue-600 rounded-xl font-bold text-sm border border-blue-100 hover:bg-blue-100 dark:bg-blue-900/30 dark:border-blue-900 dark:hover:bg-blue-900/50 transition-colors"
+              className="flex items-center gap-1.5 px-3 lg:px-4 py-2 bg-blue-50 text-blue-600 rounded-xl font-bold text-sm border border-blue-100 hover:bg-blue-100 dark:bg-blue-900/30 dark:border-blue-900 dark:hover:bg-blue-900/50 transition-colors"
             >
-              <Upload size={16} /> <span className="hidden sm:inline">Import WhatsApp Data</span>
+              <Upload size={16} /> <span className="hidden xl:inline">Import</span>
             </button>
             
             {/* Zoom Controls */}
-            <div className="hidden lg:flex items-center gap-2 bg-slate-50 dark:bg-slate-800 rounded-xl px-3 py-2 border border-slate-200 dark:border-slate-700">
+            <div className="hidden xl:flex items-center gap-2 bg-slate-50 dark:bg-slate-800 rounded-xl px-3 py-2 border border-slate-200 dark:border-slate-700">
               <button
                 onClick={() => setPageZoom(Math.max(80, pageZoom - 10))}
                 className="w-6 h-6 flex items-center justify-center rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors text-slate-600 dark:text-slate-300"
@@ -565,40 +674,41 @@ function HomeContent() {
               </button>
             </div>
             
-            <button onClick={() => setAutoPlayEnabled(!autoPlayEnabled)} className={`p-2 rounded-xl ${autoPlayEnabled ? 'text-blue-600 bg-blue-50' : 'text-slate-400'}`}>
-              {autoPlayEnabled ? <Zap size={20} /> : <ZapOff size={20} />}
+            <button onClick={() => setAutoPlayEnabled(!autoPlayEnabled)} className={`p-2 rounded-xl hidden lg:flex ${autoPlayEnabled ? 'text-blue-600 bg-blue-50' : 'text-slate-400'}`} title="Auto-play">
+              {autoPlayEnabled ? <Zap size={18} /> : <ZapOff size={18} />}
             </button>
             <button 
               onClick={() => setIsFullscreen(!isFullscreen)}
-              className="p-2 text-slate-500 hover:text-blue-600 rounded-xl hover:bg-blue-50 transition-colors"
+              className="p-2 text-slate-500 hover:text-blue-600 rounded-xl hover:bg-blue-50 transition-colors hidden lg:flex"
               title={isFullscreen ? "Exit Fullscreen" : "Enter Fullscreen"}
             >
               {isFullscreen ? (
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3" />
                 </svg>
               ) : (
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" />
                 </svg>
               )}
             </button>
-            <button onClick={() => setIsDarkMode(!isDarkMode)} className="p-2 text-slate-500">
-              {isDarkMode ? <Sun size={20} /> : <Moon size={20} />}
+            <button onClick={() => setIsDarkMode(!isDarkMode)} className="p-2 text-slate-500 hidden lg:flex" title="Toggle dark mode">
+              {isDarkMode ? <Sun size={18} /> : <Moon size={18} />}
             </button>
-            <button onClick={handleLogout} className="p-2 text-red-500"><X size={20} /></button>
+            <button onClick={handleLogout} className="p-2 text-red-500" title="Logout"><X size={18} /></button>
           </div>
         </header>
 
-        <div key={selectedDay} ref={contentAreaRef} className="flex-1 overflow-y-auto p-6 space-y-6 custom-scrollbar w-full max-w-[1600px] mx-auto" style={{ transform: `scale(${pageZoom / 100})`, transformOrigin: 'top center', transition: 'transform 0.3s ease', fontSize: '1.1rem' }}>
+        <div key={selectedDay} ref={contentAreaRef} className="flex-1 overflow-y-auto custom-scrollbar w-full bg-slate-50 dark:bg-slate-950">
+          <div className="w-full px-8 py-10 space-y-8">
           {filteredItems.length > 0 ? (
             <>
               {filteredItems.map((item, index) => {
                 const mediaSource = item.mediaUrl || (item.fileName ? `/media/${item.fileName}` : '');
                 return (
-                  <motion.div key={item.id} layout initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-col gap-2">
+                  <motion.div key={item.id} layout initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-col gap-2 mb-8">
                     {item.type === 'text' && (
-                      <div className="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm whitespace-pre-wrap text-lg leading-relaxed w-full font-medium">
+                      <div className="bg-white dark:bg-slate-900 p-10 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm whitespace-pre-wrap text-lg leading-loose w-full font-medium">
                         {renderTextWithLinks(item.content)}
                       </div>
                     )}
@@ -624,35 +734,35 @@ function HomeContent() {
                       </>
                     )}
                     {item.type === 'image' && (
-                      <div className="bg-white dark:bg-slate-900 p-2 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm w-full sm:max-w-xl">
+                      <div className="bg-white dark:bg-slate-900 p-4 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm w-full max-w-3xl">
                         <img 
                           src={mediaSource} 
                           alt={item.fileName || "lesson-image"}
-                          className="rounded-xl w-full h-auto cursor-zoom-in object-cover"
+                          className="rounded-2xl w-full h-auto cursor-zoom-in object-cover"
                           onClick={() => setZoomImage(mediaSource)}
                           onError={(e) => {
                             (e.target as HTMLImageElement).src = `https://images.unsplash.com/photo-1546410531-bb4caa6b424d?w=800&q=80&text=${item.fileName || 'Image'}`;
                           }}
                         />
-                        <p className="mt-3 text-sm text-slate-500 font-bold px-3 pb-1 truncate">{item.fileName || 'Image'}</p>
+                        <p className="mt-4 text-sm text-slate-500 font-bold px-2">{item.fileName || 'Image'}</p>
                       </div>
                     )}
                     {item.type === 'document' && (
-                      <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-between group hover:border-emerald-500 transition-all w-full sm:max-w-2xl">
+                      <div className="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-between group hover:border-emerald-500 transition-all w-full max-w-3xl">
                         <div className="flex items-center gap-4 truncate">
-                          <div className="w-12 h-12 bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 rounded-xl flex min-w-[48px] items-center justify-center">
-                            <FileText size={24} />
+                          <div className="w-14 h-14 bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 rounded-xl flex min-w-[56px] items-center justify-center">
+                            <FileText size={28} />
                           </div>
                           <div className="truncate">
-                            <h4 className="text-sm font-bold truncate">{item.fileName || 'Document'}</h4>
-                            <p className="text-[10px] uppercase font-black tracking-widest text-slate-400">PDF / Document</p>
+                            <h4 className="text-base font-bold truncate">{item.fileName || 'Document'}</h4>
+                            <p className="text-xs uppercase font-bold tracking-wider text-slate-400 mt-1">PDF / Document</p>
                           </div>
                         </div>
                         <div className="flex items-center gap-2 pl-4">
                           <a 
                             href={mediaSource} 
                             download={item.fileName}
-                            className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg transition-all active:scale-95 shadow-lg shadow-emerald-500/20"
+                            className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold rounded-xl transition-all active:scale-95 shadow-lg shadow-emerald-500/20"
                           >
                             View
                           </a>
@@ -660,7 +770,7 @@ function HomeContent() {
                       </div>
                     )}
                     {item.type === 'video' && mediaSource && (
-                      <div className="bg-black rounded-3xl overflow-hidden aspect-video shadow-2xl relative w-full sm:max-w-3xl">
+                      <div className="bg-black rounded-3xl overflow-hidden aspect-video shadow-2xl relative w-full max-w-4xl">
                         <video 
                           src={mediaSource}
                           controls
@@ -677,17 +787,17 @@ function HomeContent() {
                         href={item.content} 
                         target="_blank" 
                         rel="noopener noreferrer"
-                        className="block bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm hover:border-cyan-500 hover:shadow-cyan-500/10 transition-all group w-full sm:max-w-xl"
+                        className="block bg-white dark:bg-slate-900 p-7 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm hover:border-cyan-500 hover:shadow-cyan-500/10 transition-all group w-full max-w-3xl"
                       >
-                        <p className="text-xs font-black text-cyan-600 dark:text-cyan-400 mb-2 tracking-wider uppercase">External Link</p>
-                        <p className="text-sm font-bold text-slate-900 dark:text-white truncate">{item.content}</p>
+                        <p className="text-xs font-black text-cyan-600 dark:text-cyan-400 mb-3 tracking-wider uppercase">External Link</p>
+                        <p className="text-base font-bold text-slate-900 dark:text-white break-all">{item.content}</p>
                       </a>
                     )}
                   </motion.div>
                 );
               })}
               
-              <div className="flex justify-between pt-10 pb-20">
+              <div className="flex justify-between pt-12 pb-24">
                 <button onClick={() => { pauseAudio(); setSelectedDay(Math.max(1, selectedDay - 1)); }} className="px-6 py-3 border border-slate-200 dark:border-slate-800 rounded-2xl font-bold bg-white dark:bg-slate-900 shadow-sm hover:scale-[0.98] transition-transform">{t.previousDay}</button>
                 <button onClick={() => { pauseAudio(); setSelectedDay(Math.min(50, selectedDay + 1)); }} className="px-6 py-3 bg-blue-600 text-white rounded-2xl font-bold hover:scale-[0.98] transition-transform shadow-lg shadow-blue-500/20">{t.nextDay}</button>
               </div>
@@ -710,6 +820,7 @@ function HomeContent() {
               </div>
             </div>
           )}
+          </div>
         </div>
       </main>
 
