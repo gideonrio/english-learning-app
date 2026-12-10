@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createUser } from '@/lib/auth';
+import { createUser, generateToken } from '@/lib/auth';
 
 export async function POST(request: NextRequest) {
   try {
@@ -31,11 +31,13 @@ export async function POST(request: NextRequest) {
     }
 
     const user = await createUser(email, password, name);
+    const token = generateToken(user.id, user.email);
 
     return NextResponse.json({
       success: true,
       message: 'User registered successfully',
       user,
+      token,
     }, { status: 201 });
 
   } catch (error) {

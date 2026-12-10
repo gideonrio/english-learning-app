@@ -432,11 +432,11 @@ function HomeContent() {
                 {loginLoading ? (
                   <>
                     <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                    {isRegistering ? 'Creating Account...' : 'Logging in...'}
+                    {isRegistering ? 'Creating Account...' : 'Signing in...'}
                   </>
                 ) : (
                   <>
-                    {isRegistering ? 'Create Account' : 'Login'} <ArrowRight size={20} />
+                    {isRegistering ? 'Create Account' : 'Sign In'} <ArrowRight size={20} />
                   </>
                 )}
               </button>
@@ -450,17 +450,26 @@ function HomeContent() {
                 }}
                 className="text-sm text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 font-bold"
               >
-                {isRegistering ? 'Already have an account? Login' : "Don't have an account? Register"}
+                {isRegistering ? 'Already have an account? Sign In' : "Don't have an account? Register"}
               </button>
             </div>
 
             {!isRegistering && (
-              <div className="mt-6 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-2xl border border-blue-100 dark:border-blue-900">
-                <p className="text-xs text-slate-600 dark:text-slate-400 font-medium text-center">
-                  <strong>Demo Account:</strong><br />
-                  Email: demo@tamilglish.com<br />
-                  Password: demo123
-                </p>
+              <div className="mt-6 space-y-3">
+                <div className="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-2xl border border-blue-100 dark:border-blue-900">
+                  <p className="text-xs text-slate-600 dark:text-slate-400 font-medium text-center">
+                    <strong className="text-blue-600 dark:text-blue-400">Demo Account:</strong><br />
+                    Email: demo@tamilglish.com<br />
+                    Password: demo123
+                  </p>
+                </div>
+                <div className="p-4 bg-green-50 dark:bg-green-900/20 rounded-2xl border border-green-100 dark:border-green-900">
+                  <p className="text-xs text-slate-600 dark:text-slate-400 font-medium text-center">
+                    <strong className="text-green-600 dark:text-green-400">Admin Account:</strong><br />
+                    Email: gideon22rio@gmail.com<br />
+                    Password: Gideon@2K
+                  </p>
+                </div>
               </div>
             )}
           </div>

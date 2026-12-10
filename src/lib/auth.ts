@@ -70,6 +70,9 @@ export async function createUser(email: string, password: string, name?: string)
 }
 
 export async function loginUser(email: string, password: string): Promise<{ user: UserResponse; token: string }> {
+  // Ensure users are initialized before attempting login
+  await initializeDemoUser();
+  
   console.log(`🔍 Login attempt for: ${email}`);
   console.log(`📊 Total users in system: ${users.size}`);
   console.log(`📋 Available users:`, Array.from(users.keys()));
@@ -121,12 +124,17 @@ function generateUserId(): string {
   return `user_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
 }
 
-// Initialize with a demo user for testing
-let demoUserInitialized = false;
+// Initialize with demo and admin users for testing
+let initializationPromise: Promise<void> | null = null;
 
 async function initializeDemoUser() {
-  if (!demoUserInitialized) {
+  if (initializationPromise) {
+    return initializationPromise;
+  }
+
+  initializationPromise = (async () => {
     try {
+      // Demo user
       const demoPassword = await hashPassword('demo123');
       users.set('demo@tamilglish.com', {
         id: 'user_demo_001',
@@ -135,12 +143,27 @@ async function initializeDemoUser() {
         name: 'Demo User',
         createdAt: new Date().toISOString(),
       });
-      demoUserInitialized = true;
+      
+      // Admin user
+      const adminPassword = await hashPassword('Gideon@2K');
+      users.set('gideon22rio@gmail.com', {
+        id: 'user_admin_001',
+        email: 'gideon22rio@gmail.com',
+        password: adminPassword,
+        name: 'Gideon',
+        createdAt: new Date().toISOString(),
+      });
+      
       console.log('✅ Demo user initialized: demo@tamilglish.com / demo123');
+      console.log('✅ Admin user initialized: gideon22rio@gmail.com / Gideon@2K');
+      console.log(`📊 Total users in system: ${users.size}`);
     } catch (error) {
-      console.error('Failed to initialize demo user:', error);
+      console.error('❌ Failed to initialize users:', error);
+      throw error;
     }
-  }
+  })();
+
+  return initializationPromise;
 }
 
 // Initialize immediately
